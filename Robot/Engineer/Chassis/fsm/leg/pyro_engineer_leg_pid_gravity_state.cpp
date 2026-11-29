@@ -4,7 +4,7 @@ namespace pyro
 {
 
 // 左拨杆 MID：右摇杆直接力矩 + 重力补偿，不经过位置/速度 PID。
-// 当前档位不叠加 Pitch/Roll 姿态虚拟力；阻尼、限幅和斜率限制仍作为安全边界。
+// 当前档位阻尼、限幅和斜率限制仍作为安全边界。
 void engineer_chassis_t::leg_state_pid_gravity_t::enter(owner *chassis)
 {
     for (int i = 0; i < 2; ++i)

@@ -23,7 +23,8 @@ using namespace pyro;
 // 当前测试接线：0x212 功率计的 CAN 通信线临时接在腿电机所在 CAN1。
 // 功率输入回路接左前轮 M3508 电调；CAN 只负责读取功率计测量帧。
 static constexpr uint32_t              POWER_METER_CAN_ID = 0x212U;
-static constexpr bsp_can::which_can    POWER_METER_CAN    = bsp_can::can1;
+static constexpr bsp_can::which_can    POWER_METER_CAN    = bsp_can::can1
+;
 
 /* ====================== 全局指针 ====================== */
 static engineer_chassis_t *s_chassis = nullptr;
@@ -39,13 +40,13 @@ static void deps_init()
     // 数组索引：[0]FL 前左, [1]FR 前右, [2]BL 后左, [3]BR 后右。
     // 安装方向唯一配置：engineer_config.h 的 MECANUM_MOTOR_SIGN，创建顺序必须一致。
     s_deps->motor_deps.mecanum[0] =
-        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_1, bsp_can::can3); // FL
+        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_1, bsp_can::can2); // FL
     s_deps->motor_deps.mecanum[1] =
-        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_2, bsp_can::can3); // FR
+        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_2, bsp_can::can2); // FR
     s_deps->motor_deps.mecanum[2] =
-        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_3, bsp_can::can3); // BL
+        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_3, bsp_can::can2); // BL
     s_deps->motor_deps.mecanum[3] =
-        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_4, bsp_can::can3); // BR
+        new dji_m3508_motor_drv_t(dji_motor_tx_frame_t::id_4, bsp_can::can2); // BR
 
     /* ---------- 麦轮速度环 PID ---------- */
     for (int i = 0; i < 4; i++)
@@ -69,9 +70,9 @@ static void deps_init()
     /* ---------- 履带电机（达妙 4310，CAN2） ---------- */
     // 索引 [0]=L 左履带, [1]=R 右履带；方向唯一配置：TRACK_MOTOR_SIGN。
     s_deps->motor_deps.track[0] =
-        new dm_motor_drv_t(0x11, 0x21, bsp_can::can2);
+        new dm_motor_drv_t(0x11, 0x21, bsp_can::can1);
     s_deps->motor_deps.track[1] =
-        new dm_motor_drv_t(0x12, 0x22, bsp_can::can2);
+        new dm_motor_drv_t(0x12, 0x22, bsp_can::can1);
 
     // 达妙解析范围，并清零内部 kp/kd 以使用纯力矩模式
     for (int i = 0; i < 2; i++)
@@ -93,9 +94,9 @@ static void deps_init()
 
     /* ---------- 腿电机（达妙，CAN1；方向唯一配置：LEG_MOTOR_SIGN） ---------- */
     s_deps->motor_deps.leg[0] =
-        new dm_motor_drv_t(0x31, 0x41, bsp_can::can1);
+        new dm_motor_drv_t(0x31, 0x41, bsp_can::can2);
     s_deps->motor_deps.leg[1] =
-        new dm_motor_drv_t(0x32, 0x42, bsp_can::can1);
+        new dm_motor_drv_t(0x32, 0x42, bsp_can::can2);
 
     // 达妙解析范围，纯力矩模式（内部 kp/kd=0）
     for (int i = 0; i < 2; i++)

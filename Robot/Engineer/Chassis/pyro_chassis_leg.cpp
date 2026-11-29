@@ -5,7 +5,7 @@ namespace pyro
 {
 namespace
 {
-// Engineer 腿部局部角度展开：不修改 PYRo 通用算法库。
+// Engineer 腿部局部角度展开
 float unwrap_leg_angle(float previous_angle, float raw_angle)
 {
     float delta = fmodf(raw_angle - previous_angle, 2.0f * PI);

@@ -38,17 +38,17 @@ void pyro_init_thread(void *argument)
     bsp_uart::get_uart10().enable_rx_dma();
 
     /* CAN 初始化 */
-    // CAN1：腿电机
+    // CAN1：腿电机 + 履带电机
     can1_drv = &bsp_can::get_can1();
     can1_drv->init();
     can1_drv->start();
 
-    // CAN2：履带电机
+    // CAN2：4 个 M3508电机
     can2_drv = &bsp_can::get_can2();
     can2_drv->init();
     can2_drv->start();
 
-    // CAN3：4 个 M3508 麦轮电机
+    // CAN3：闲置，打算用来作为板间通信
     can3_drv = &bsp_can::get_can3();
     can3_drv->init();
     can3_drv->start();
