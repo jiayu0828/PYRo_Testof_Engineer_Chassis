@@ -43,7 +43,7 @@ constexpr float MAX_CHASSIS_VY = 3.0f; // 最大左右速度 m/s
 constexpr float MAX_CHASSIS_WZ = 4.5f; // 最大旋转角速度 rad/s
 
 // 左拨杆 UP 上台阶时的麦轮纵向速度上限，不影响普通行驶和履带固定 RPM。
-constexpr float CLIMB_MAX_VX = 0.3f;
+constexpr float CLIMB_MAX_VX = 0.5f;
 
 // =========================================================
 // 3. 后腿电机、手动模式与输出安全参数

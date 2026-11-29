@@ -23,8 +23,7 @@ using namespace pyro;
 // 当前测试接线：0x212 功率计的 CAN 通信线临时接在腿电机所在 CAN1。
 // 功率输入回路接左前轮 M3508 电调；CAN 只负责读取功率计测量帧。
 static constexpr uint32_t              POWER_METER_CAN_ID = 0x212U;
-static constexpr bsp_can::which_can    POWER_METER_CAN    = bsp_can::can1
-;
+static constexpr bsp_can::which_can    POWER_METER_CAN    = bsp_can::can1;
 
 /* ====================== 全局指针 ====================== */
 static engineer_chassis_t *s_chassis = nullptr;
@@ -57,7 +56,7 @@ static void deps_init()
             new pid_t(
                     0.3f,       // Kp
                     0.0000f,    // Ki
-                    0.00004f,    // Kd
+                    0.0000002f,    // Kd
                     0.0f,       // 积分项上限 ±1
                     15.0f,      // 最终输出上限 ±10
                     20.0f, 1U,  // 输出低通：20Hz，1阶
