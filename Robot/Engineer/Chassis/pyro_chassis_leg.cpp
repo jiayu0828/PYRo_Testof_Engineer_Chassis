@@ -79,7 +79,7 @@ void engineer_chassis_t::_calibrate_leg()
         if (!_ctx.motor.leg[i]) continue;
 
         // 把当前多圈角记为校准基准，相对角归零
-        // _ctx.data.leg_theta_cal[i]     = _ctx.data.leg_theta_unwrap[i];
+        _ctx.data.leg_theta_cal[i]     = _ctx.data.leg_theta_unwrap[i];
         _ctx.data.current_leg_theta[i] = 0.0f;
         _ctx.data.target_leg_theta[i]  = 0.0f;
         _ctx.data.target_leg_radps[i]  = 0.0f;
@@ -335,6 +335,8 @@ void engineer_chassis_t::_leg_apply_common_output(
 
     _leg_last_logic_torque[i]     = output_torque;
     _ctx.data.out_leg_torque[i]   = output_torque;
+    // _ctx.data.out_leg_torque[i] = 0.0f;
+
 }
 
 // =========================================================

@@ -79,7 +79,7 @@ constexpr bool  LEG_VMC_GRAVITY_EN = true;
 constexpr float LEG_GRAVITY        = 9.80665f;  // 重力加速度 m/s²
 constexpr float LEG_POLY_VEH_MASS   = 25.0f;     // 当前 VMC 链使用的整车等效质量 kg
 
-constexpr float LEG_Q_XT_SIGN = -1.0f; // q 帧 <-> 小坦 theta_XT 帧变换符号
+constexpr float LEG_Q_XT_SIGN = 1.0f; // 腿关节 q 帧到小坦 theta_XT 帧的符号，现在由于是直驱，进行相关的修改
 
 // 本车 q 有效窗口；对应小坦 theta_XT 的有效拟合域。
 constexpr float LEG_POLY_Q_VALID_MIN = -1.72f;
@@ -88,8 +88,8 @@ constexpr float LEG_POLY_Q_VALID_MAX = 0.0f;
 constexpr float LEG_POLY_GRAVITY_TAU_MAX = 25.0f; // 重力力矩单独限幅；发送前还有 27N·m 总限幅
 
 // 小坦巡航力平衡几何参数（来自小坦 hybrid_config.h）
-constexpr float LEG_MIN_POS      = 0.0f;//需要读数确认
-constexpr float LEG_MAX_POS      = 1.72f;//需要读数确认
+constexpr float LEG_MIN_POS      = 0.0f;//真正意义上的零点
+constexpr float LEG_MAX_POS      = 0.7f;//需要读数确认
 
 constexpr float LEG_XT_DIST_FRONT   = 0.2395f;
 constexpr float LEG_XT_DIST_HIP     = 0.1805f;
@@ -103,21 +103,38 @@ constexpr uint32_t LEG_XT_JY_DEGREE = 5;
 constexpr uint32_t LEG_XT_XB_DEGREE = 6;
 constexpr uint32_t LEG_XT_YB_DEGREE = 4;
 //已经会推导了
+// constexpr float LEG_XT_JX_COEF[LEG_XT_JX_DEGREE + 1] = {
+//     -0.0742f, 0.3986f, -0.8740f, 0.9990f,
+//     -0.6561f, 0.2485f, -0.0279f, -0.0072f};
+
+// constexpr float LEG_XT_JY_COEF[LEG_XT_JY_DEGREE + 1] = {
+//     -0.0194f, 0.1161f, -0.2662f,
+//      0.3140f, -0.2409f, 0.2048f};
+
+// constexpr float LEG_XT_XB_COEF[LEG_XT_XB_DEGREE + 1] = {
+//     -0.0086f, 0.0379f, -0.0700f, 0.0618f,
+//     -0.0154f, -0.0062f, -0.0011f};
+
+// constexpr float LEG_XT_YB_COEF[LEG_XT_YB_DEGREE + 1] = {
+//     -0.0056f, 0.0311f, -0.0793f, 0.1957f, 0.0745f};
+
+
+// 这个系数是我自己推导的，新的腿部的相关的系数
 constexpr float LEG_XT_JX_COEF[LEG_XT_JX_DEGREE + 1] = {
-    -0.0742f, 0.3986f, -0.8740f, 0.9990f,
-    -0.6561f, 0.2485f, -0.0279f, -0.0072f};
-
+    0.2175816028,-2.6206400197,13.4253726979,-37.8980457258,
+    63.6503955143,-63.5347469986,34.6917468433,-7.9172882576
+};
 constexpr float LEG_XT_JY_COEF[LEG_XT_JY_DEGREE + 1] = {
-    -0.0194f, 0.1161f, -0.2662f,
-     0.3140f, -0.2409f, 0.2048f};
-
+    -0.4033287269,3.6605412010,-13.1526921422,
+    23.4173937999,-20.8400697356,7.6551236855
+};
 constexpr float LEG_XT_XB_COEF[LEG_XT_XB_DEGREE + 1] = {
-    -0.0086f, 0.0379f, -0.0700f, 0.0618f,
-    -0.0154f, -0.0062f, -0.0011f};
-
+    0.0110023607,-0.1109551109,0.4667315528,
+    -1.0214115701,1.1435735351,-0.5857377282,0.0577888023
+};
 constexpr float LEG_XT_YB_COEF[LEG_XT_YB_DEGREE + 1] = {
-    -0.0056f, 0.0311f, -0.0793f, 0.1957f, 0.0745f};
-
+    -0.0056f, 0.0311f, -0.0793f, 0.1957f, 0.0745f
+};
 //相关姿态补偿  感觉Pitch 可以调整一下，来适配老左的履带的角度 
 constexpr bool  LEG_ATTITUDE_PID_EN   = true;
 constexpr float LEG_TARGET_PITCH_RAD = 0.10f; // rad

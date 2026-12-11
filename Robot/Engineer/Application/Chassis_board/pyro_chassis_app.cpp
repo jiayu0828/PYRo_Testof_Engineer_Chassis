@@ -93,9 +93,9 @@ static void deps_init()
 
     /* ---------- 腿电机（达妙，CAN1；方向唯一配置：LEG_MOTOR_SIGN） ---------- */
     s_deps->motor_deps.leg[0] =
-        new dm_motor_drv_t(0x31, 0x41, bsp_can::can2);
+        new dm_motor_drv_t(0x31, 0x41, bsp_can::can1);
     s_deps->motor_deps.leg[1] =
-        new dm_motor_drv_t(0x32, 0x42, bsp_can::can2);
+        new dm_motor_drv_t(0x32, 0x42, bsp_can::can1);
 
     // 达妙解析范围，纯力矩模式（内部 kp/kd=0）
     for (int i = 0; i < 2; i++)
