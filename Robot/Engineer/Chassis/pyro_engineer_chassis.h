@@ -13,10 +13,10 @@
 #include "pyro_ins.h"
 #include "pyro_referee.h"
 #include "pyro_warning_drv.h"
-//pyro库相关引用
+// pyro库相关引用
 #include "engineer_config.h"
 #include "pyro_leg_vmc.h"
-//底盘单独的参数
+// 底盘单独的参数
 namespace pyro
 {
 
@@ -50,39 +50,39 @@ enum class left_switch_cmd_t
 // --- 腿部命令 ---
 struct leg_cmd_t
 {
-    bool  en;             // 腿使能（右拨杆 UP）
-    bool  calibrate;      // 校准脉冲（右拨杆进入 UP 的那一帧为 true）
-    float manual_torque;  // 左拨杆 MID 右摇杆直接给出的 q 帧力矩
+    bool en;             // 腿使能（右拨杆 UP）
+    bool calibrate;      // 校准脉冲（右拨杆进入 UP 的那一帧为 true）
+    float manual_torque; // MID 档右摇杆直接给出的 q 帧测试力矩
 };
 
 // --- 总命令结构体 ---
 struct engineer_cmd_t final : public cmd_base_t
 {
     chassis_cmd_t chassis; // 底盘行走
-    leg_cmd_t     leg;     // 腿部
+    leg_cmd_t leg;         // 腿部
 
     // 电机使能（右拨杆三档）
-    bool mecanum_en;   // 麦轮使能（右拨杆 MID/UP）
-    bool track_en;     // 履带电机使能（右拨杆 UP）
+    bool mecanum_en; // 麦轮使能（右拨杆 MID/UP）
+    bool track_en;   // 履带电机使能（右拨杆 UP）
 
     // 左拨杆档位：
     // UP   = 履带恒速 + 腿部 VMC；
-    // MID  = 履带停止 + 摇杆直接力矩 + 重力补偿；
+    // MID  = 履带停止 + 右摇杆直接力矩（原重力补偿暂时注释停用）；
     // DOWN = 履带停止 + 限速回零双环 PID。
     left_switch_cmd_t left_switch{left_switch_cmd_t::DOWN};
 
     engineer_cmd_t()
     {
         // 默认安全值：全部停止
-        chassis.vx       = 0.0f;
-        chassis.vy       = 0.0f;
-        chassis.wz       = 0.0f;
-        leg.en             = false;
-        leg.calibrate      = false;
-        leg.manual_torque  = 0.0f;
-        mecanum_en       = false;
-        track_en         = false;
-        left_switch      = left_switch_cmd_t::DOWN;
+        chassis.vx        = 0.0f;
+        chassis.vy        = 0.0f;
+        chassis.wz        = 0.0f;
+        leg.en            = false;
+        leg.calibrate     = false;
+        leg.manual_torque = 0.0f;
+        mecanum_en        = false;
+        track_en          = false;
+        left_switch       = left_switch_cmd_t::DOWN;
     }
 };
 
@@ -94,9 +94,9 @@ struct engineer_deps_t
     // 电机句柄
     struct motor_deps_t
     {
-        motor_base_t *mecanum[4]{nullptr}; // 4 个麦轮电机 FL, FR, BL, BR（CAN3）
-        motor_base_t *track[2]{nullptr};   // 2 个履带电机 L, R（达妙 4310，CAN2）
-        motor_base_t *leg[2]{nullptr};     // 2 个腿电机 L, R（达妙，CAN1）
+        motor_base_t *mecanum[4]{nullptr}; // FL/FR/BL/BR（CAN3）
+        motor_base_t *track[2]{nullptr};   // 履带电机 L/R（达妙 4310，CAN2）
+        motor_base_t *leg[2]{nullptr};     // 腿电机 L/R（达妙，CAN1）
     };
 
     // PID 控制对象
@@ -114,7 +114,7 @@ struct engineer_deps_t
     powermeter_drv_t *powermeter{nullptr};
 
     motor_deps_t motor_deps{};
-    pid_deps_t   pid_deps{};
+    pid_deps_t pid_deps{};
 };
 
 // =========================================================
@@ -144,18 +144,18 @@ struct engineer_debug_telemetry_t
     float wheel_power_predict_w[4]{};  // 各麦轮模型预测功率 W
     float wheel_power_scale[4]{};      // safe/raw，便于观察限幅比例
     float wheel_power_total_w{};       // 四麦轮预测总功率 W
-    bool  wheel_power_control_active{}; // 本周期是否有麦轮指令被明显缩放
+    bool wheel_power_control_active{}; // 本周期是否有麦轮指令被明显缩放
 
     // ---- 腿部 VMC/PID 观察量 ----
-    float leg_alpha[2]{};              // 当前送入小坦多项式的 theta_XT（rad）
-    bool  leg_gravity_valid[2]{};      // 重力前馈是否有效
-    float leg_j_dynamic[2]{};          // 当前姿态下的动态雅可比标量
-    float leg_tau_damping[2]{};        // q 空间主动阻尼力矩 N·m
-    float leg_ff_scale[2]{};           // 重力前馈投入标志（1=投入，0=未投入）
-    float leg_tau_manual[2]{};         // MID 摇杆力矩或 DOWN 回零 PID 力矩 N·m
-    float leg_control_mode[2]{};       // 0/1/2/3 腿控模式观察值
-    float att_force_pitch{};           // Pitch PID 输出的任务空间虚拟力 N
-    float att_force_roll{};            // Roll PID 输出的左右差动力 N
+    float leg_alpha[2]{};        // 当前送入小坦多项式的 theta_XT（rad）
+    bool leg_gravity_valid[2]{}; // 重力前馈是否有效
+    float leg_j_dynamic[2]{};    // 当前姿态下的动态雅可比标量
+    float leg_tau_damping[2]{};  // q 空间主动阻尼力矩 N·m
+    float leg_ff_scale[2]{};     // 重力前馈投入标志（1=投入，0=未投入）
+    float leg_tau_manual[2]{};   // MID 摇杆力矩或 DOWN 回零 PID 力矩 N·m
+    float leg_control_mode[2]{}; // 0/1/2/3 腿控模式观察值
+    float att_force_pitch{};     // Pitch PID 输出的任务空间虚拟力 N
+    float att_force_roll{};      // Roll PID 输出的左右差动力 N
 
     // ---- IMU 原始姿态；控制使用 data 中的滤波值 ----
     float imu_pitch_raw{};
@@ -168,41 +168,42 @@ struct engineer_debug_telemetry_t
 struct engineer_data_ctx_t
 {
     // ---- 4 个麦轮（索引 [0]=FL, [1]=FR, [2]=BL, [3]=BR）----
-    float current_wheel_rpm[4]{};      // 反馈：轮轴 RPM（逻辑正方向）
-    float target_wheel_rpm[4]{};       // 目标：轮轴 RPM
-    float out_wheel_torque[4]{};       // 最终麦轮指令标称量（发送边界再乘电机方向）
-    float current_wheel_temp[4]{};     // M3508 电调反馈温度 ℃
+    float current_wheel_rpm[4]{};  // 反馈：轮轴 RPM（逻辑正方向）
+    float target_wheel_rpm[4]{};   // 目标：轮轴 RPM
+    float out_wheel_torque[4]{};   // 最终麦轮指令标称量（发送边界再乘电机方向）
+    float current_wheel_temp[4]{}; // M3508 电调反馈温度 ℃
 
     // ---- 四麦轮功控边界：超级电容发送函数会读取 ----
-    float wheel_power_limit_w{};       // 当前生效总功率上限 W
+    float wheel_power_limit_w{};         // 当前生效总功率上限 W
     float wheel_power_buffer_energy_j{}; // 当前功控使用的缓冲能量 J
 
     // ---- 2 个履带（索引 [0]=L, [1]=R）----
-    float current_track_rpm[2]{};      // 反馈：履带驱动轮 RPM（逻辑正方向）
-    float target_track_rpm[2]{};       // 目标：履带驱动轮 RPM
-    float out_track_torque[2]{};       // 输出力矩
+    float current_track_rpm[2]{}; // 反馈：履带驱动轮 RPM（逻辑正方向）
+    float target_track_rpm[2]{};  // 目标：履带驱动轮 RPM
+    float out_track_torque[2]{};  // 输出力矩
 
     // ---- 2 条腿（索引 [0]=L, [1]=R）----
-    float leg_theta_unwrap[2]{};       // 电机输出轴多圈角（连续，rad）
-    float leg_theta_cal[2]{};          // 校准时的电机多圈角基准
-    float current_leg_theta[2]{};      // 相对电机角（校准点为 0，rad）
-    float current_leg_radps[2]{};      // 电机输出轴角速度 rad/s
-    float target_leg_theta[2]{};       // 目标相对电机角
-    float target_leg_radps[2]{};       // 位置环输出的目标角速度
-    float out_leg_torque[2]{};         // 最终输出逻辑力矩 N·m
+    float leg_theta_unwrap[2]{};  // 电机输出轴多圈角（连续，rad）
+    float leg_theta_cal[2]{};     // 校准时的电机多圈角基准
+    float current_leg_theta[2]{}; // 相对电机角（校准点为 0，rad）
+    float current_leg_radps[2]{}; // 电机输出轴角速度 rad/s
+    float current_leg_torque[2]{}; // 实际反馈力矩（q 帧，N·m）
+    float target_leg_theta[2]{}; // 目标相对电机角
+    float target_leg_radps[2]{}; // 位置环输出的目标角速度
+    float out_leg_torque[2]{};   // 最终输出逻辑力矩 N·m
     float out_leg_gravity_torque[2]{}; // 重力前馈力矩（q 逻辑坐标系，N·m）
     float leg_tau_attitude[2]{};       // Pitch/Roll 姿态映射后的 q 帧力矩 N·m
-    bool  leg_calibrated[2]{};         // 是否已校准
+    bool leg_calibrated[2]{};          // 是否已校准
 
     // ---- IMU 滤波姿态：腿部控制实际读取 ----
     float imu_pitch{};
     float imu_roll{};
 
     // ---- 0x212 CAN 功率计（本轮按要求不处理）----
-    float    power_meter_w{};          // 功率计解析功率 W
-    float    power_meter_current{};    // 功率计电流 A
-    float    power_meter_voltage{};    // 功率计电压 V
-    uint32_t power_meter_rx_count{};   // 成功解析帧数，用于判断 CAN 接收是否存活
+    float power_meter_w{};           // 功率计解析功率 W
+    float power_meter_current{};     // 功率计电流 A
+    float power_meter_voltage{};     // 功率计电压 V
+    uint32_t power_meter_rx_count{}; // 成功解析帧数，用于判断 CAN 接收是否存活
 };
 
 // =========================================================
@@ -210,14 +211,14 @@ struct engineer_data_ctx_t
 // =========================================================
 struct engineer_context_t
 {
-    engineer_deps_t::motor_deps_t   motor;
-    engineer_deps_t::pid_deps_t     pid;
-    powermeter_drv_t               *powermeter{nullptr};
-    powermeter_data                 powermeter_feedback{};
-    engineer_supercap_runtime_t     supercap{};
-    power_node_t                   *mecanum_power_node[4]{nullptr};
-    engineer_debug_telemetry_t      telemetry{};
-    engineer_data_ctx_t             data;
+    engineer_deps_t::motor_deps_t motor;
+    engineer_deps_t::pid_deps_t pid;
+    powermeter_drv_t *powermeter{nullptr};
+    powermeter_data powermeter_feedback{};
+    engineer_supercap_runtime_t supercap{};
+    power_node_t *mecanum_power_node[4]{nullptr};
+    engineer_debug_telemetry_t telemetry{};
+    engineer_data_ctx_t data;
 
     engineer_cmd_t *cmd{nullptr};
 };
@@ -271,18 +272,18 @@ class engineer_chassis_t final
     // =============================================
     // 内部辅助函数：反馈
     // =============================================
-    void _leg_feedback();    // 腿反馈：unwrap、校准、IMU
-    void _calibrate_leg();   // 腿软件置零（小坦式校准，非堵转）
+    void _leg_feedback();  // 腿反馈：unwrap、校准、IMU
+    void _calibrate_leg(); // 腿软件置零（小坦式校准，非堵转）
 
     // =============================================
     // 内部辅助函数：控制流水线
     // =============================================
-    void _kinematics_solve();         // 麦轮逆运动学求解
-    void _mecanum_control();          // 麦轮速度环 PID
-    void _mecanum_power_control_init(); // 注册四个麦轮功控节点（共用 FL 标定参数）
-    void _mecanum_power_control();      // 麦轮模型功率限制，仅覆盖麦轮输出
-    void _supercap_control();           // 电容板命令组装、使能状态机和周期发送
-    void _track_control();            // 履带恒速/停止速度环 PID
+    void _kinematics_solve(); // 麦轮逆运动学求解
+    void _mecanum_control();             // 麦轮速度环 PID
+    void _mecanum_power_control_init();  // 注册四个麦轮功控节点
+    void _mecanum_power_control();        // 麦轮模型功率限制，仅覆盖麦轮输出
+    void _supercap_control();      // 电容板命令组装、使能状态机和周期发送
+    void _track_control();         // 履带恒速/停止速度环 PID
 
     // =============================================
     // 腿部控制辅助函数：腿部 HFSM 状态类位于 Chassis/fsm/leg/*.cpp
@@ -296,8 +297,8 @@ class engineer_chassis_t final
     void _leg_reset_leg_telemetry(int i);
     void _leg_enter_active_mode(int i, float current_q);
     leg_feedforward_output_t _leg_calc_feedforward(
-        int i, float q, float qdot, float pitch,
-        bool include_attitude, float f_pitch, float f_roll);
+        int i, float q, float qdot, float pitch, bool include_attitude,
+        float f_pitch, float f_roll);
     void _leg_clear_feedforward(int i);
     void _leg_update_home_target(int i, float current_q);
     float _leg_run_dual_pid(int i);
@@ -311,13 +312,13 @@ class engineer_chassis_t final
     // =============================================
     // 腿部控制内部状态
     // =============================================
-    float _imu_pitch_lpf{};    // IMU pitch 一阶低通状态
-    float _imu_roll_lpf{};     // IMU roll 一阶低通状态
-    bool  _imu_lpf_init{false};
+    float _imu_pitch_lpf{}; // IMU pitch 一阶低通状态
+    float _imu_roll_lpf{};  // IMU roll 一阶低通状态
+    bool _imu_lpf_init{false};
 
-    float _leg_target_smooth[2]{};      // 送入位置环的平滑参考角
-    bool  _leg_zero_interp_init[2]{};   // DOWN 限速回零参考已从当前角初始化
-    float _leg_last_logic_torque[2]{};  // 上一帧最终逻辑力矩，用于斜率限制
+    float _leg_target_smooth[2]{};     // 送入位置环的平滑参考角
+    bool _leg_zero_interp_init[2]{};   // DOWN 限速回零参考已从当前角初始化
+    float _leg_last_logic_torque[2]{}; // 上一帧最终逻辑力矩，用于斜率限制
 
     // 各电机当前使能状态（边沿检测用，避免每周期重复发 enable/disable 帧）
     bool _mec_en_state[4]{};
@@ -343,8 +344,8 @@ class engineer_chassis_t final
 
     // 顶层 FSM 状态实例（实现见 Chassis/fsm/pyro_engineer_*_state.cpp）
     state_passive_t _state_passive;
-    state_active_t  _state_active;
-    fsm_t<owner>    _main_fsm;
+    state_active_t _state_active;
+    fsm_t<owner> _main_fsm;
 
     // =============================================
     // active 内部腿部 HFSM
@@ -385,12 +386,12 @@ class engineer_chassis_t final
         void exit(owner *chassis) override;
     };
 
-    leg_state_disabled_t     _leg_state_disabled;
+    leg_state_disabled_t _leg_state_disabled;
     leg_state_uncalibrated_t _leg_state_uncalibrated;
-    leg_state_vmc_t          _leg_state_vmc;
-    leg_state_pid_gravity_t  _leg_state_pid_gravity;
-    leg_state_pid_home_t     _leg_state_pid_home;
-    fsm_t<owner>             _leg_fsm;
+    leg_state_vmc_t _leg_state_vmc;
+    leg_state_pid_gravity_t _leg_state_pid_gravity;
+    leg_state_pid_home_t _leg_state_pid_home;
+    fsm_t<owner> _leg_fsm;
 };
 
 } // namespace pyro
