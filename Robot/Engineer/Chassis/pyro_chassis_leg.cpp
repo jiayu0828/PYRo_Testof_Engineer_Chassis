@@ -77,12 +77,10 @@ void engineer_chassis_t::_calibrate_leg()
         if (!_ctx.motor.leg[i])
             continue;
 
-        // 方案 A（当前启用）：把本次校准时刻的多圈角记为基准，相对角归零。
+        // // 方案 A（当前角度作为基准，保留备用）：把本次校准时刻的多圈角记为基准，相对角归零
         // _ctx.data.leg_theta_cal[i] = _ctx.data.leg_theta_unwrap[i];
 
-        // 方案 B（固定零点，保留备用）：以后希望上电后使用写死的零点、
-        // 不再被当前姿态覆盖时，注释掉上面的方案 A，并启用下面这一行。
-        // 注意：常量必须填对应腿校准时刻的 leg_theta_unwrap，而不是 current_leg_theta。
+        // // 方案 B（当前启用）：以后希望上电后使用写死的零点、
         _ctx.data.leg_theta_cal[i] =
             (i == 0) ? LEG_CALI_LEFT : LEG_CALI_RIGHT;
 

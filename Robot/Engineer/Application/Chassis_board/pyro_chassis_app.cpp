@@ -132,23 +132,40 @@ static void deps_init()
     /* ---------- 腿部 VMC 姿态力 PID（仅左拨杆 UP 投入，输出任务空间虚拟力 N） ---------- */
     // 参数顺序：Kp, Ki, Kd, 积分限幅, 输出限幅,
     //          输出滤波截止/阶数, 微分滤波截止/阶数, OLS 阶数, 改善选项。
+    // s_deps->pid_deps.pitch_pid = new pid_t(
+    //     600.0f, 0.0f, 5.0f,
+    //     20.0f, 200.0f,
+    //     200.0f, 1U,
+    //     100.0f, 1U,
+    //     4U,
+    //     pid_t::INTEGRAL_LIMIT | pid_t::OUTPUT_FILTER |
+    //         pid_t::DERIVATIVE_FILTER | pid_t::DERIVATIVE_ON_MEASUREMENT);
+
+    // s_deps->pid_deps.roll_pid = new pid_t(
+    //     360.0f, 0.0f, 5.0f,
+    //     20.0f, 200.0f,
+    //     200.0f, 1U,
+    //     100.0f, 1U,
+    //     4U,
+    //     pid_t::INTEGRAL_LIMIT | pid_t::OUTPUT_FILTER |
+    //         pid_t::DERIVATIVE_FILTER | pid_t::DERIVATIVE_ON_MEASUREMENT);
     s_deps->pid_deps.pitch_pid = new pid_t(
-        600.0f, 0.0f, 5.0f,
-        20.0f, 200.0f,
+        80.0f, 0.0f, 1.0f,
+        4.0f, 30.0f,
+        200.0f, 1U,
+        100.0f, 1U,
+        4U,
+        pid_t::INTEGRAL_LIMIT | pid_t::OUTPUT_FILTER |
+            pid_t::DERIVATIVE_FILTER | pid_t::DERIVATIVE_ON_MEASUREMENT);
+    s_deps->pid_deps.roll_pid = new pid_t(
+        10.0f, 0.0f, 1.0f,
+        4.0f, 30.0f,
         200.0f, 1U,
         100.0f, 1U,
         4U,
         pid_t::INTEGRAL_LIMIT | pid_t::OUTPUT_FILTER |
             pid_t::DERIVATIVE_FILTER | pid_t::DERIVATIVE_ON_MEASUREMENT);
 
-    s_deps->pid_deps.roll_pid = new pid_t(
-        360.0f, 0.0f, 5.0f,
-        20.0f, 200.0f,
-        200.0f, 1U,
-        100.0f, 1U,
-        4U,
-        pid_t::INTEGRAL_LIMIT | pid_t::OUTPUT_FILTER |
-            pid_t::DERIVATIVE_FILTER | pid_t::DERIVATIVE_ON_MEASUREMENT);
 }
 
 /* ====================== 对外初始化入口 ====================== */

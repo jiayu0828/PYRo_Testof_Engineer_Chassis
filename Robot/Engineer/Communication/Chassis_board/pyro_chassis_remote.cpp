@@ -80,8 +80,9 @@ static void rc_to_cmd()
 
     // MID 力矩测试：右摇杆下推映射为 q 帧负向力矩；UP/DOWN 不使用该量。
     const float ry      = apply_deadzone(rc.axes.ry);
-    const float ry_down = (ry < 0.0f) ? ry : 0.0f;
-    s_cmd.leg.manual_torque = ry_down * LEG_MID_MANUAL_TORQUE_MAX;
+    // const float ry_down = (ry < 0.0f) ? ry : 0.0f;
+    //目前向上给正向力矩，向下给负向力矩
+    s_cmd.leg.manual_torque = ry * LEG_MID_MANUAL_TORQUE_MAX;
 
     // 顶层模式：右拨杆 DOWN 或遥控器掉线 -> PASSIVE，否则 ACTIVE
     if (right_pos != sw_pos_t::DOWN &&

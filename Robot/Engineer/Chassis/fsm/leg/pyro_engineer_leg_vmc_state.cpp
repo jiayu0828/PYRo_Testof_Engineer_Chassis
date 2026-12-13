@@ -68,9 +68,9 @@ void engineer_chassis_t::leg_state_vmc_t::execute(owner *chassis)
         chassis->_ctx.telemetry.leg_ff_scale[i]      = 1.0f;
         chassis->_ctx.telemetry.leg_gravity_valid[i] = ff.gravity_valid;
 
-        const float raw_torque = ff.gravity_tau + ff.attitude_tau;
+        const float raw_torque =  ff.attitude_tau;
 
-        chassis->_leg_apply_common_output(i, raw_torque, qdot);
+        chassis->_leg_apply_common_output(i, f_pitch, qdot);
     }
 }
 
